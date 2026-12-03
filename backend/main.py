@@ -55,18 +55,32 @@ app = FastAPI(
 # CORS
 # ============================================================
 
+# Include local development origins and the deployed Vercel frontend.
+# Render environment variables can add/update frontend origins without code changes.
+frontend_origins = [
+    "http://localhost:5173",
+    "http://127.0.0.1:5173",
+    "https://vignanreport-generatorfrontend.vercel.app",
+]
+
+frontend_url = os.getenv("FRONTEND_URL", "").strip().rstrip("/")
+if frontend_url:
+    frontend_origins.append(frontend_url)
+
+# Optional: comma-separated list for additional Vercel/custom frontend URLs.
+for origin in os.getenv("FRONTEND_URLS", "").split(","):
+    origin = origin.strip().rstrip("/")
+    if origin:
+        frontend_origins.append(origin)
+
+# Remove duplicates while preserving order.
+frontend_origins = list(dict.fromkeys(frontend_origins))
+
 app.add_middleware(
     CORSMiddleware,
-
-    allow_origins=[
-        "http://localhost:5173",
-        "http://127.0.0.1:5173"
-    ],
-
+    allow_origins=frontend_origins,
     allow_credentials=True,
-
     allow_methods=["*"],
-
     allow_headers=["*"],
 )
 
